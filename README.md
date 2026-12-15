@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://rapira.rs/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/rapira-homebrew-dark.jpg">
-      <source media="(prefers-color-scheme: light)" srcset="assets/rapira-homebrew-light.jpg">
-      <img src="assets/rapira-homebrew-light.jpg" alt="Fencer with a rapier drinking homebrew beer" width="560" />
+      <source media="(prefers-color-scheme: dark)" srcset="assets/rapira-homebrew-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="assets/rapira-homebrew-light.png">
+      <img src="assets/rapira-homebrew-light.png" alt="Fencer with a rapier drinking homebrew beer" width="400" />
     </picture>
   </a>
 </p>
