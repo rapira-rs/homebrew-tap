@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-linux:
+    name: Linux (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    container:
+      image: ghcr.io/homebrew/brew:main
+      options: --init
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-26.04
+          - arch: aarch64
+            runner: ubuntu-26.04-arm
+    steps:
+      - name: Fix container ACLs
+        run: |
+          set -eu
+          user="$(id -un)"
+          for dir in "$HOME" "$RUNNER_WORKSPACE" "$RUNNER_TEMP" /__w/_actions; do
+            if [ -d "$dir" ]; then
+              sudo setfacl -Rm "d:u:${user}:rwX,u:${user}:rwX" "$dir"
+            fi
+          done
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint and audit tap
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          set -eu
+          tap_dir="$(brew --repository)/Library/Taps/rapira-rs/homebrew-tap"
+          mkdir -p "$(dirname "$tap_dir")"
+          rm -rf "$tap_dir"
+          cp -a "$GITHUB_WORKSPACE" "$tap_dir"
+
+          brew trust rapira-rs/tap
+          brew style rapira-rs/tap
+          brew readall --aliases --os=all --arch=all rapira-rs/tap
+          brew livecheck rapira-rs/tap/rapira rapira-rs/tap/rapira-php85
+          brew audit --strict --online --os=all --arch=all rapira-rs/tap/rapira rapira-rs/tap/rapira-php85
+
+      - name: Install and test formulas
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          set -eu
+          for formula in rapira rapira-php85; do
+            brew install --verbose "rapira-rs/tap/$formula"
+            brew audit --strict "rapira-rs/tap/$formula"
+            brew linkage --test "rapira-rs/tap/$formula"
+            brew test --verbose "rapira-rs/tap/$formula"
+            brew uninstall --force "rapira-rs/tap/$formula"
+          done
+
+  test-macos:
+    name: macOS (arm64)
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint and audit tap
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          set -eu
+          tap_dir="$(brew --repository)/Library/Taps/rapira-rs/homebrew-tap"
+          mkdir -p "$(dirname "$tap_dir")"
+          rm -rf "$tap_dir"
+          cp -a "$GITHUB_WORKSPACE" "$tap_dir"
+
+          brew trust rapira-rs/tap
+          brew style rapira-rs/tap
+          brew readall --aliases --os=all --arch=all rapira-rs/tap
+          brew livecheck rapira-rs/tap/rapira rapira-rs/tap/rapira-php85
+          brew audit --strict --online --os=all --arch=all rapira-rs/tap/rapira rapira-rs/tap/rapira-php85
+
+      - name: Install and test formulas
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          set -eu
+          for formula in rapira rapira-php85; do
+            brew install --verbose "rapira-rs/tap/$formula"
+            brew audit --strict "rapira-rs/tap/$formula"
+            brew linkage --test "rapira-rs/tap/$formula"
+            brew test --verbose "rapira-rs/tap/$formula"
+            brew uninstall --force "rapira-rs/tap/$formula"
+          done
