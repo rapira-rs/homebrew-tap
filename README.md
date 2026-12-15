@@ -21,14 +21,18 @@ Install Rapira with embedded ZTS PHP 8.5 instead:
 brew install rapira-rs/tap/rapira-php85
 ```
 
-Both formulas install the `rapira` command and conflict with each other. To change between them, unlink or uninstall the active formula first:
+Both formulas install the `rapira` command and conflict with each other. To change between them, unlink the active formula and install or link the other formula:
 
 ```sh
 brew unlink rapira
 brew install rapira-rs/tap/rapira-php85
+# Or, if rapira-php85 is already installed:
+brew link rapira-php85
 ```
 
 ## Upgrade
+
+Replace `rapira` with `rapira-php85` if you use the PHP 8.5 formula:
 
 ```sh
 brew update
@@ -36,6 +40,8 @@ brew upgrade rapira
 ```
 
 ## Uninstall
+
+Replace `rapira` with `rapira-php85` if you use the PHP 8.5 formula:
 
 ```sh
 brew uninstall rapira

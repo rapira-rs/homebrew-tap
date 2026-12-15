@@ -31,9 +31,10 @@ jobs:
           - arch: aarch64
             runner: ubuntu-26.04-arm
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
-          persist-credentials: false
+          brew-gh-api-token: ""
 
       - name: Lint and audit tap
         env:
@@ -42,12 +43,6 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
           set -eu
-          tap_dir="$(brew --repository)/Library/Taps/rapira-rs/homebrew-tap"
-          mkdir -p "$(dirname "$tap_dir")"
-          rm -rf "$tap_dir"
-          cp -a "$GITHUB_WORKSPACE" "$tap_dir"
-
-          brew trust rapira-rs/tap
           brew style rapira-rs/tap
           brew readall --aliases --os=all --arch=all rapira-rs/tap
           brew livecheck rapira-rs/tap/rapira rapira-rs/tap/rapira-php85
@@ -74,9 +69,10 @@ jobs:
       contents: read
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
-          persist-credentials: false
+          brew-gh-api-token: ""
 
       - name: Lint and audit tap
         env:
@@ -85,12 +81,6 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
           set -eu
-          tap_dir="$(brew --repository)/Library/Taps/rapira-rs/homebrew-tap"
-          mkdir -p "$(dirname "$tap_dir")"
-          rm -rf "$tap_dir"
-          cp -a "$GITHUB_WORKSPACE" "$tap_dir"
-
-          brew trust rapira-rs/tap
           brew style rapira-rs/tap
           brew readall --aliases --os=all --arch=all rapira-rs/tap
           brew livecheck rapira-rs/tap/rapira rapira-rs/tap/rapira-php85

@@ -32,6 +32,34 @@ class RapiraPhp85 < Formula
     libexec.install "bin", "share"
     libexec.install "lib" if File.directory?("lib")
     prefix.install "THIRD_PARTY_LICENSES.txt" if File.exist?("THIRD_PARTY_LICENSES.txt")
+
+    if OS.mac?
+      require "macho"
+
+      (libexec/"lib/rapira").glob("*.dylib").each do |dylib|
+        macho = MachO.open(dylib.to_s)
+        changed = false
+
+        macho.rpaths.uniq.each do |rpath|
+          next if rpath == "@loader_path"
+
+          macho.delete_rpath(rpath, uniq: true)
+          changed = true
+        end
+
+        if macho.linked_dylibs.any? { |dep| dep.start_with?("@rpath/") } && macho.rpaths.exclude?("@loader_path")
+          macho.add_rpath("@loader_path")
+          changed = true
+        end
+
+        next unless changed
+
+        chmod "u+w", dylib
+        macho.codesign! if Hardware::CPU.arm?
+        macho.write!
+      end
+    end
+
     bin.install_symlink libexec/"bin/rapira"
   end
 
