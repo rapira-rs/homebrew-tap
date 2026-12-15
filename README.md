@@ -1,3 +1,13 @@
+<p align="center">
+  <a href="https://rapira.rs/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/rapira-homebrew-dark.jpg">
+      <source media="(prefers-color-scheme: light)" srcset="assets/rapira-homebrew-light.jpg">
+      <img src="assets/rapira-homebrew-light.jpg" alt="Fencer with a rapier drinking homebrew beer" width="560" />
+    </picture>
+  </a>
+</p>
+
 # Homebrew Tap for Rapira
 
 Official Homebrew tap for [Rapira](https://rapira.rs/), a post-modern PHP application server with embedded ZTS PHP.
